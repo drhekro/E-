@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>E ❤️ İ</title>
+  <style>
+    :root{
+      --bg: #ffc0cb;
+      --accent: #ff3b6b;
+      --white: #ffffff;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      padding:0;
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .wrap{
+      text-align:center;
+      padding:20px;
+      width:100%;
+      max-width:420px;
+      box-sizing:border-box;
+    }
+
+    /* SVG konteynerı responsive */
+    .heart-box{
+      width: 80%;
+      max-width:320px;
+      margin: 0 auto;
+      display:block;
+    }
+
+    /* Alt yazı */
+    .label{
+      margin-top:18px;
+      font-size: clamp(28px, 6vw, 48px);
+      color: var(--white);
+      text-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      letter-spacing: 1px;
+      line-height:1;
+    }
+
+    /* Buton */
+    .play-btn{
+      margin-top:18px;
+      background: var(--white);
+      color: var(--accent);
+      border: none;
+      padding: 12px 22px;
+      border-radius: 24px;
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+    }
+    .play-btn:active{ transform: translateY(2px) scale(.995); }
+    .play-btn:hover{ transform: translateY(-3px); }
+
+    /* Hafif parıltı animasyonu kalbin etrafı için */
+    .glow {
+      filter: drop-shadow(0 8px 18px rgba(255,60,120,0.25));
+      transition: filter .4s;
+    }
+    .play-btn.playing + .glow { /* buton playing durumunda glow artar */
+      filter: drop-shadow(0 14px 30px rgba(255,60,120,0.35));
+    }
+
+    @media (max-width:360px){
+      .wrap{ padding:12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- SVG kalp: içine fotoğraf image ile yerleştirilip clipPath ile kırpılıyor -->
+    <svg class="heart-box glow" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kalp">
+      <defs>
+        <!-- kalp şekli path'i -->
+        <clipPath id="heartClip">
+          <path d="M471.2 92.3c-40.9-55.3-113.6-77.8-176.3-49.1-22.7 9.8-42.8 25.8-58.9 44.9-16.1-19.1-36.1-35.1-58.9-44.9C154.4 14.5 81.7 37 40.8 92.3-8.3 159.9 10.9 247.6 92.8 328.6L256 492l163.2-163.4c81.9-81 101.1-168.7 51.9-236.3z"/>
+        </clipPath>
+
+        <!-- hafif kenar çizgisi için kalp path'i tekrar -->
+        <path id="heartPath" d="M471.2 92.3c-40.9-55.3-113.6-77.8-176.3-49.1-22.7 9.8-42.8 25.8-58.9 44.9-16.1-19.1-36.1-35.1-58.9-44.9C154.4 14.5 81.7 37 40.8 92.3-8.3 159.9 10.9 247.6 92.8 328.6L256 492l163.2-163.4c81.9-81 101.1-168.7 51.9-236.3z"/>
+      </defs>
+
+      <!-- fotoğraf: clipPath uygulanıyor; preserveAspectRatio ile kırpma davranışı kontrolü -->
+      <image href="photo.jpg" x="0" y="0" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" clip-path="url(#heartClip)"></image>
+
+      <!-- kalp kenarı hafif stroke -->
+      <use href="#heartPath" fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"></use>
+
+      <!-- içten hafif parlama (üst sol) -->
+      <ellipse cx="160" cy="140" rx="60" ry="28" fill="rgba(255,255,255,0.12)" clip-path="url(#heartClip)"></ellipse>
+    </svg>
+
+    <div class="label">E ❤️ İ</div>
+
+    <button class="play-btn" id="playBtn">💗 Müziği Başlat</button>
+
+    <audio id="music" src="music.m4a" preload="none"></audio>
+  </div>
+
+  <script>
+    const music = document.getElementById('music');
+    const btn = document.getElementById('playBtn');
+    const svg = document.querySelector('.heart-box');
+
+    btn.addEventListener('click', async () => {
+      try {
+        if (music.paused) {
+          await music.play();
+          btn.textContent = '⏸ Müziği Durdur';
+          btn.classList.add('playing');
+          svg.classList.add('playing');
+        } else {
+          music.pause();
+          btn.textContent = '💗 Müziği Başlat';
+          btn.classList.remove('playing');
+          svg.classList.remove('playing');
+        }
+      } catch (e) {
+        alert('Müzik çalınamadı. Tarayıcı izinlerine veya dosya adına (music.m4a) bakın.');
+      }
+    });
+
+    // Sayfa yüklendiğinde (mobilde) görsel hatalarını engellemek için fallback resize
+    window.addEventListener('load', () => {
+      // hiçbir şey yapmıyoruz ama gerekiyorsa buraya ek efekt koyabiliriz
+    });
+  </script>
+</body>
+</html>
